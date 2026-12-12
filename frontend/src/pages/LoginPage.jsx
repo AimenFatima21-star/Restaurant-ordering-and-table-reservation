@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import api from '../services/api';
 
 function FormField({
   id,
@@ -58,7 +61,23 @@ function validateLogin(values) {
   return errors;
 }
 
+function getDashboardPath(role) {
+  switch (role) {
+    case 'admin':
+      return '/admin';
+    case 'kitchen':
+      return '/kitchen';
+    case 'waiter':
+      return '/waiter';
+    default:
+      return '/menu';
+  }
+}
+
 export default function LoginPage({ onLoginSuccess }) {
+  const navigate = useNavigate();
+  const auth = useAuth();
+
   const [values, setValues] = useState({
     email: '',
     password: '',
@@ -98,13 +117,39 @@ export default function LoginPage({ onLoginSuccess }) {
       return;
     }
 
+    const payload = {
+      email: values.email.trim(),
+      password: values.password,
+    };
+
     setSubmitting(true);
     try {
       if (onLoginSuccess) {
-        await onLoginSuccess(values);
+        await onLoginSuccess(payload);
+        return;
       }
+
+      if (typeof auth?.login === 'function') {
+        const loggedInUser = await auth.login(payload.email, payload.password);
+        const role = loggedInUser?.role || auth?.user?.role;
+        navigate(getDashboardPath(role), { replace: true });
+        return;
+      }
+
+      const res = await api.post('/auth/login', payload);
+      const token = res.data?.token;
+      const user = res.data?.user;
+      if (token) localStorage.setItem('token', token);
+      if (user) localStorage.setItem('user', JSON.stringify(user));
+      if (typeof auth?.setUser === 'function' && user) auth.setUser(user);
+      navigate(getDashboardPath(user?.role), { replace: true });
     } catch (err) {
-      setServerError(err?.message || 'Unable to sign in. Please try again.');
+      setServerError(
+        err?.response?.data?.error ||
+          err?.response?.data?.message ||
+          err?.message ||
+          'Unable to sign in. Please try again.'
+      );
     } finally {
       setSubmitting(false);
     }

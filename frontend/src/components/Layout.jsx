@@ -1,8 +1,18 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext'; // <--- IMPORT THE HOOK
 
-export function SiteHeader({ user, onLogout }) {
+export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
+  
+  // GET USER AND LOGOUT DIRECTLY FROM CONTEXT
+  const { user, logout } = useAuth(); 
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
 
   return (
     <header style={styles.header}>
@@ -31,18 +41,28 @@ export function SiteHeader({ user, onLogout }) {
           <Link to="/" style={styles.navLink} onClick={() => setMenuOpen(false)}>
             Menu
           </Link>
-          <Link to="/reservations" style={styles.navLink} onClick={() => setMenuOpen(false)}>
-            Reservations
-          </Link>
-          <Link to="/orders" style={styles.navLink} onClick={() => setMenuOpen(false)}>
-            Orders
-          </Link>
-          <Link to="/admin/menu" style={styles.navLink} onClick={() => setMenuOpen(false)}>
-            Admin Menu
-          </Link>
+          
+          {/* Only show these if the user is logged in */}
+          {user && (
+            <>
+              <Link to="/reservations" style={styles.navLink} onClick={() => setMenuOpen(false)}>
+                Reservations
+              </Link>
+              <Link to="/orders" style={styles.navLink} onClick={() => setMenuOpen(false)}>
+                Orders
+              </Link>
+              {/* Only show Admin Menu if the user is an admin */}
+              {user.role === 'admin' && (
+                <Link to="/admin/menu" style={styles.navLink} onClick={() => setMenuOpen(false)}>
+                  Admin Menu
+                </Link>
+              )}
+            </>
+          )}
 
+          {/* Toggle Login/Logout Button */}
           {user ? (
-            <button type="button" onClick={onLogout} style={styles.actionBtn}>
+            <button type="button" onClick={handleLogout} style={styles.actionBtn}>
               Logout ({user.role})
             </button>
           ) : (
@@ -67,10 +87,11 @@ export function SiteFooter({ restaurantName = 'BistroDesk' }) {
   );
 }
 
-export default function Layout({ user, onLogout, children }) {
+// Notice how Layout no longer needs user or onLogout props!
+export default function Layout({ children }) {
   return (
     <div style={styles.pageShell}>
-      <SiteHeader user={user} onLogout={onLogout} />
+      <SiteHeader />
       <main style={styles.main}>{children}</main>
       <SiteFooter />
     </div>
@@ -78,6 +99,7 @@ export default function Layout({ user, onLogout, children }) {
 }
 
 const styles = {
+  // ... KEEP ALL YOUR EXACT STYLES HERE (I didn't change them) ...
   pageShell: {
     minHeight: '100vh',
     display: 'flex',

@@ -35,7 +35,7 @@ export function AuthProvider({ children }) {
     }
 
     api
-      .get('/api/auth/me')
+      .get('/auth/me')
       .then((res) => {
         if (!active) return;
         const profile = res.data?.user || res.data;
@@ -56,15 +56,27 @@ export function AuthProvider({ children }) {
   }, [token]);
 
   const login = async (email, password) => {
-    const res = await api.post('/api/auth/login', { email, password });
+  try {
+    const res = await api.post('/auth/login', { email, password });
+    
+    // Print the exact response to the console!
+    console.log("Backend response:", res.data); 
+
     const nextToken = res.data.token;
     const nextUser = res.data.user;
-    saveSession(nextToken, nextUser);
+    
+    // Save to state and local storage
+    saveSession(nextToken, nextUser); 
+    
     return nextUser;
-  };
+  } catch (err) {
+    console.error("Login error:", err);
+    throw err;
+  }
+};
 
   const register = async (payload) => {
-    const res = await api.post('/api/auth/register', payload);
+    const res = await api.post('/auth/register', payload);
     if (res.data?.token && res.data?.user) {
       saveSession(res.data.token, res.data.user);
     }

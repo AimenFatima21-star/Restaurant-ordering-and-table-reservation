@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function Navbar() {
-  const { user, role, isAuthenticated, logout } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -11,47 +11,23 @@ export default function Navbar() {
   };
 
   return (
-    <nav>
-      <Link to="/">Menu</Link>
+    <nav style={{ display: 'flex', justifyContent: 'space-between', padding: '1rem', backgroundColor: '#0f172a', color: 'white' }}>
+      <h1>BistroDesk</h1>
+      
+      <div style={{ display: 'flex', gap: '1rem' }}>
+        <Link to="/menu" style={{ color: 'white' }}>Menu</Link>
+        {user && <Link to="/reservations" style={{ color: 'white' }}>Reservations</Link>}
+        {user && <Link to="/orders" style={{ color: 'white' }}>Orders</Link>}
+        {user?.role === 'admin' && <Link to="/admin" style={{ color: 'white' }}>Admin Menu</Link>}
+      </div>
 
-      {isAuthenticated && role === 'customer' && (
-        <>
-          <Link to="/reservations">Reservations</Link>
-          <Link to="/orders">My Orders</Link>
-        </>
-      )}
-
-      {isAuthenticated && role === 'waiter' && (
-        <>
-          <Link to="/tables">Tables & Reservations</Link>
-          <Link to="/orders">Orders</Link>
-          <Link to="/billing">Billing</Link>
-        </>
-      )}
-
-      {isAuthenticated && role === 'kitchen' && (
-        <Link to="/kitchen">Kitchen Queue</Link>
-      )}
-
-      {isAuthenticated && role === 'admin' && (
-        <>
-          <Link to="/admin/menu">Manage Menu</Link>
-          <Link to="/admin/tables">Manage Tables</Link>
-          <Link to="/admin/staff">Staff</Link>
-          <Link to="/billing">Billing</Link>
-        </>
-      )}
-
-      {!isAuthenticated ? (
-        <>
-          <Link to="/login">Login</Link>
-          <Link to="/register">Register</Link>
-        </>
-      ) : (
-        <span>
-          {user?.name} ({role}) <button onClick={handleLogout}>Logout</button>
-        </span>
-      )}
+      <div>
+        {user ? (
+          <button onClick={handleLogout}>Logout</button>
+        ) : (
+          <Link to="/login"><button>Login</button></Link>
+        )}
+      </div>
     </nav>
   );
 }

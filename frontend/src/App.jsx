@@ -1,71 +1,17 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Layout from './components/Layout';
 import LoginPage from './pages/LoginPage';
-import MenuPage from './pages/MenuPage';
 import RegisterPage from './pages/RegisterPage';
+import MenuPage from './pages/MenuPage';
+import Reservations from './pages/Reservations';
+import MyOrders from './pages/MyOrders';
+import WaiterDashboard from './pages/WaiterDashboard';
+import KitchenDashboard from './pages/KitchenDashboard';
+import AdminDashboard from './pages/AdminDashboard';
 
-// Inside <Routes>:
-<Route
-  path="/register"
-  element={
-    <Layout>
-      <RegisterPage />
-    </Layout>
-  }
-/>
-<Route
-  path="/reservations"
-  element={
-    <ProtectedRoute allowedRoles={['customer']}>
-      <Layout><Reservations /></Layout>
-    </ProtectedRoute>
-  }
-/>
-<Route
-  path="/orders"
-  element={
-    <ProtectedRoute allowedRoles={['customer']}>
-      <Layout><MyOrders /></Layout>
-    </ProtectedRoute>
-  }
-/>
-<Route
-  path="/waiter"
-  element={
-    <ProtectedRoute allowedRoles={['waiter', 'admin']}>
-      <Layout><WaiterDashboard /></Layout>
-    </ProtectedRoute>
-  }
-/>
-<Route
-  path="/kitchen"
-  element={
-    <ProtectedRoute allowedRoles={['kitchen', 'admin']}>
-      <Layout><KitchenDashboard /></Layout>
-    </ProtectedRoute>
-  }
-/>
-<Route
-  path="/admin"
-  element={
-    <ProtectedRoute allowedRoles={['admin']}>
-      <Layout><AdminDashboard /></Layout>
-    </ProtectedRoute>
-  }
-/>
-function Dashboard() {
-  const { user } = useAuth();
-  return (
-    <section>
-      <h1>Welcome{user?.name ? `, ${user.name}` : ''}!</h1>
-      <p>Select a section from the navigation bar to get started.</p>
-    </section>
-  );
-}
-
-function App() {
+export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
@@ -79,13 +25,11 @@ function App() {
             }
           />
           <Route
-            path="/"
+            path="/register"
             element={
-              <ProtectedRoute>
-                <Layout>
-                  <Dashboard />
-                </Layout>
-              </ProtectedRoute>
+              <Layout>
+                <RegisterPage />
+              </Layout>
             }
           />
           <Route
@@ -98,11 +42,59 @@ function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/reservations"
+            element={
+              <ProtectedRoute allowedRoles={['customer']}>
+                <Layout>
+                  <Reservations />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/orders"
+            element={
+              <ProtectedRoute allowedRoles={['customer']}>
+                <Layout>
+                  <MyOrders />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/waiter"
+            element={
+              <ProtectedRoute allowedRoles={['waiter', 'admin']}>
+                <Layout>
+                  <WaiterDashboard />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/kitchen"
+            element={
+              <ProtectedRoute allowedRoles={['kitchen', 'admin']}>
+                <Layout>
+                  <KitchenDashboard />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <Layout>
+                  <AdminDashboard />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
   );
 }
-
-export default App;
