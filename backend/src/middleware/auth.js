@@ -27,9 +27,9 @@ function authenticate(req, res, next) {
 function authorize(...allowedRoles) {
   return (req, res, next) => {
     if (!req.user) {
-      return res.status(401).json({ error: 'Not authenticated' });
+      return res.status(401).json({ error: 'Authentication required' });
     }
-    if (allowedRoles.length > 0 && !allowedRoles.includes(req.user.role)) {
+    if (allowedRoles.length === 0 || !allowedRoles.includes(req.user.role)) {
       return res.status(403).json({ error: 'Forbidden: insufficient permissions' });
     }
     return next();
