@@ -2,21 +2,20 @@ const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
 
-const pool = require('./db');
+// This imports your database
+const pool = require('./db'); 
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// 1. CORS & JSON body parser
-app.use(
-  cors({
-    origin: process.env.FRONTEND_URL || 'http://localhost:5173',
-    credentials: true,
-  })
-);
+// Middleware
+app.use(cors({
+  origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+  credentials: true,
+}));
 app.use(express.json());
 
-// 2. Request logger
+// Request Logger
 app.use((req, res, next) => {
   const start = Date.now();
   res.on('finish', () => {
@@ -26,35 +25,22 @@ app.use((req, res, next) => {
   next();
 });
 
-// 3. Health & DB check route
-app.get('/api/health', async (req, res, next) => {
-  try {
-    await pool.query('SELECT 1');
-    res.json({ ok: true, db: 'connected' });
-  } catch (err) {
-    next(err);
-  }
-});
+// Mount your auth routes!
+// NOTE: Make sure this file name matches exactly what is in your routes folder!
+app.use('/api/auth', require('./routes/auth.routes')); 
 
-// Mount feature routes here as slices are built, e.g.:
-app.use('/api/auth', require('./routes/auth.routes'));
-
-// 4. 404 handler for unknown routes
+// 404 Handler
 app.use((req, res) => {
   res.status(404).json({ error: 'Route not found' });
 });
 
-// 5. Centralized error handler
+// Error Handler
 app.use((err, req, res, next) => {
   console.error(err);
-  const status = err.status || err.statusCode || 500;
-  res.status(status).json({
-    error: err.message || 'Internal server error',
-  });
+  res.status(500).json({ error: err.message || 'Internal server error' });
 });
 
+// THIS IS THE MOST IMPORTANT PART - IT STARTS THE SERVER
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
-
-module.exports = app;
