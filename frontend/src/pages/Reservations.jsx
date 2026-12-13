@@ -60,7 +60,7 @@ export default function Reservations() {
       <h1>Reserve a Table</h1>
 
       <form onSubmit={search} noValidate style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
-        <label>Date <input type="date" name="date" value={form.date} onChange={change} /></label>
+        <label>Date <input type="date" min={new Date().toLocaleDateString('en-CA')} name="date" value={form.date} onChange={change} /></label>
         <label>Time <input type="time" name="time" value={form.time} onChange={change} /></label>
         <label>Guests <input type="number" name="size" min="1" max="8" value={form.size} onChange={change} /></label>
         <button type="submit">Find tables</button>
