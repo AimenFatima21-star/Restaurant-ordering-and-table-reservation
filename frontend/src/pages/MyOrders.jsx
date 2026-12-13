@@ -7,8 +7,8 @@ function OrderCard({ order }) {
   return (
     <article
       style={{
-        border: '1px solid #d1d5db',
-        borderRadius: '8px',
+        border: '1px solid #e2e8f0',
+        borderRadius: '10px',
         padding: '1rem',
         display: 'flex',
         flexDirection: 'column',
@@ -18,22 +18,47 @@ function OrderCard({ order }) {
     >
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <strong>Order #{order.id}</strong>
-        <span style={{ fontSize: '0.85rem', textTransform: 'capitalize' }}>
+        <span
+          style={{
+            fontSize: '0.8rem',
+            fontWeight: 600,
+            textTransform: 'uppercase',
+            padding: '0.2rem 0.55rem',
+            borderRadius: '999px',
+            backgroundColor: '#e0f2fe',
+            color: '#0369a1',
+          }}
+        >
           {order.status}
         </span>
       </header>
 
+      <div style={{ fontSize: '0.85rem', color: '#475569' }}>
+        Type: <strong style={{ textTransform: 'capitalize' }}>{order.order_type?.replace('_', ' ')}</strong>
+        {order.table_number ? ` • Table #${order.table_number}` : ''}
+      </div>
+
       {items.length > 0 && (
-        <ul style={{ margin: 0, paddingLeft: '1.2rem' }}>
-          {items.map((item, idx) => (
-            <li key={item.id || idx}>
-              {item.name || item.item_name} x {item.quantity} — Rs. {Number(item.price || 0) * Number(item.quantity || 1)}
-            </li>
-          ))}
+        <ul style={{ margin: 0, paddingLeft: '1.2rem', fontSize: '0.92rem' }}>
+          {items.map((item, idx) => {
+            const unitPrice = Number(item.unit_price ?? item.price ?? 0);
+            return (
+              <li key={item.id || idx}>
+                {item.item_name || item.name} × {item.quantity} — Rs. {(unitPrice * item.quantity).toFixed(2)}
+                {item.item_note && <em style={{ color: '#64748b' }}> ({item.item_note})</em>}
+              </li>
+            );
+          })}
         </ul>
       )}
 
-      <p style={{ margin: 0, fontWeight: 'bold' }}>
+      {order.notes && (
+        <p style={{ margin: 0, fontSize: '0.85rem', color: '#64748b' }}>
+          Kitchen Note: {order.notes}
+        </p>
+      )}
+
+      <p style={{ margin: 0, fontWeight: 'bold', borderTop: '1px solid #f1f5f9', paddingTop: '0.5rem' }}>
         Total: Rs. {Number(order.total_amount || order.total || 0).toFixed(2)}
       </p>
     </article>
@@ -65,7 +90,17 @@ export default function MyOrders() {
     <section aria-labelledby="my-orders-heading" style={{ padding: '1rem', maxWidth: '1000px', margin: '0 auto' }}>
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
         <h1 id="my-orders-heading" style={{ margin: 0 }}>My Orders</h1>
-        <button type="button" onClick={fetchOrders} style={{ padding: '0.45rem 0.9rem', cursor: 'pointer' }}>
+        <button
+          type="button"
+          onClick={fetchOrders}
+          style={{
+            padding: '0.45rem 0.9rem',
+            borderRadius: '6px',
+            border: '1px solid #cbd5e1',
+            backgroundColor: '#ffffff',
+            cursor: 'pointer',
+          }}
+        >
           Refresh Status
         </button>
       </header>
