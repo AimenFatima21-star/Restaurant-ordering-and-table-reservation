@@ -28,7 +28,9 @@ app.use((req, res, next) => {
 // Mount your auth routes!
 // NOTE: Make sure this file name matches exactly what is in your routes folder!
 app.use('/api/auth', require('./routes/auth.routes')); 
-
+app.use('/api/categories', require('./routes/categories.routes'));
+app.use('/api/menu', require('./routes/menu.routes'));
+app.use('/api/tables', require('./routes/tables.routes'));
 // 404 Handler
 app.use((req, res) => {
   res.status(404).json({ error: 'Route not found' });
