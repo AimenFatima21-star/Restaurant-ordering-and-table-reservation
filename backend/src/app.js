@@ -31,6 +31,9 @@ app.use('/api/auth', require('./routes/auth.routes'));
 app.use('/api/categories', require('./routes/categories.routes'));
 app.use('/api/menu', require('./routes/menu.routes'));
 app.use('/api/tables', require('./routes/tables.routes'));
+app.use('/api/menu', require('./routes/menu.routes'));
+app.use('/api/orders', require('./routes/orders.routes'));
+
 // 404 Handler
 app.use((req, res) => {
   res.status(404).json({ error: 'Route not found' });
