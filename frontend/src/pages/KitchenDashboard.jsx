@@ -57,6 +57,7 @@ export default function KitchenDashboard() {
                       <li key={i.id}>{i.quantity}x {i.name} {i.item_note && `(${i.item_note})`}</li>
                     ))}
                   </ul>
+                                    <p>Ordered at: {new Date(o.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
                   {o.notes && <p>Note: {o.notes}</p>}
                   {col.next && <button type="button" onClick={() => advance(o.id, col.next)}>{col.button}</button>}
                 </article>
