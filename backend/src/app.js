@@ -30,6 +30,9 @@ app.use((req, res, next) => {
 app.use('/api/auth', require('./routes/auth.routes')); 
 app.use('/api/menu', require('./routes/menu.routes'));
 app.use('/api/orders', require('./routes/orders.routes'));
+app.use('/api/reservations', require('./routes/reservations.routes'));
+app.use('/api/tables', require('./routes/availability.routes'));
+app.use('/api/orders', require('./routes/kitchen.routes'));
 
 // 404 Handler
 app.use((req, res) => {
