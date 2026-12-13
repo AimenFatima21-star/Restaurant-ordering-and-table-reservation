@@ -28,6 +28,9 @@ app.use((req, res, next) => {
 // Mount your auth routes!
 // NOTE: Make sure this file name matches exactly what is in your routes folder!
 app.use('/api/auth', require('./routes/auth.routes')); 
+app.use('/api/categories', require('./routes/categories.routes'));
+app.use('/api/menu', require('./routes/menu.routes'));
+app.use('/api/tables', require('./routes/tables.routes'));
 app.use('/api/menu', require('./routes/menu.routes'));
 app.use('/api/orders', require('./routes/orders.routes'));
 app.use('/api/reservations', require('./routes/reservations.routes'));
