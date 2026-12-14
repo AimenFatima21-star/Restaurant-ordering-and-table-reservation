@@ -47,6 +47,7 @@ export default function Reservations() {
   };
 
   const cancel = async (id) => {
+        if (!window.confirm('Cancel this reservation?')) return;
     try {
       await api.put(`/reservations/${id}/cancel`);
       setMessage('Reservation cancelled');
